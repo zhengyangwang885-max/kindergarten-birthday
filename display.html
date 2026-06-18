@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生日快乐 - 教室展示</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink: #FF6B9D;
+  --blue: #5B8DEF;
+  --orange: #FF8E53;
+  --purple: #A29BFE;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  min-height: 100vh; height: 100vh;
+  background: linear-gradient(145deg, #FFE8F0 0%, #FFF4E6 30%, #EEF4FF 60%, #F3E8FF 100%);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Decorations */
+.decorations {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+}
+.balloon {
+  position: absolute; width: 50px; height: 65px; border-radius: 50% 50% 45% 45%;
+  animation: float 6s ease-in-out infinite;
+}
+.balloon::after {
+  content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-top: 10px solid currentColor;
+}
+.balloon:nth-child(1) { left: 8%; top: 60%; background: var(--pink); color: var(--pink); animation-delay: 0s; animation-duration: 5.5s; }
+.balloon:nth-child(2) { left: 18%; top: 70%; background: var(--blue); color: var(--blue); animation-delay: 1s; animation-duration: 6.5s; }
+.balloon:nth-child(3) { left: 78%; top: 55%; background: var(--orange); color: var(--orange); animation-delay: 2s; animation-duration: 5s; }
+.balloon:nth-child(4) { left: 88%; top: 65%; background: var(--purple); color: var(--purple); animation-delay: 0.5s; animation-duration: 7s; }
+.balloon:nth-child(5) { left: 5%; top: 30%; background: var(--orange); color: var(--orange); animation-delay: 3s; animation-duration: 5.8s; }
+.balloon:nth-child(6) { left: 92%; top: 35%; background: var(--pink); color: var(--pink); animation-delay: 1.5s; animation-duration: 6.2s; }
+.balloon:nth-child(7) { left: 25%; top: 20%; background: var(--purple); color: var(--purple); animation-delay: 4s; animation-duration: 5.3s; }
+.balloon:nth-child(8) { left: 70%; top: 25%; background: var(--blue); color: var(--blue); animation-delay: 2.5s; animation-duration: 6.8s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-25px) rotate(3deg); }
+}
+
+.confetti {
+  position: absolute; width: 10px; height: 10px; border-radius: 2px;
+  animation: fall linear infinite;
+}
+.confetti:nth-child(odd) { animation-duration: 4s; }
+.confetti:nth-child(even) { animation-duration: 5.5s; }
+@keyframes fall {
+  0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Stars */
+.star {
+  position: absolute; width: 16px; height: 16px;
+  animation: twinkle 2s ease-in-out infinite;
+}
+.star::before, .star::after {
+  content: ''; position: absolute; background: #FFD93D;
+  border-radius: 2px;
+}
+.star::before { width: 100%; height: 4px; top: 50%; left: 0; transform: translateY(-50%); }
+.star::after { width: 4px; height: 100%; left: 50%; top: 0; transform: translateX(-50%); }
+.star:nth-child(odd) { animation-delay: 0s; }
+.star:nth-child(even) { animation-delay: 1s; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Main content */
+.main-content {
+  position: relative; z-index: 1; text-align: center;
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(10px);
+  border-radius: 24px; padding: 48px 60px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+  max-width: 90vw; width: 700px;
+  animation: fadeIn 0.8s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } }
+
+.date-display {
+  font-size: 16px; color: #636E72; margin-bottom: 6px; font-weight: 500;
+}
+.title-birthday {
+  font-size: 52px; font-weight: 800;
+  background: linear-gradient(135deg, var(--pink), var(--orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px; line-height: 1.2;
+}
+.subtitle { font-size: 18px; color: #636E72; margin-bottom: 32px; }
+
+/* Kids cards */
+.kids-row {
+  display: flex; gap: 32px; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.kid-card {
+  display: flex; flex-direction: column; align-items: center;
+  animation: popIn 0.6s ease backwards;
+}
+.kid-card:nth-child(1) { animation-delay: 0.2s; }
+.kid-card:nth-child(2) { animation-delay: 0.4s; }
+.kid-card:nth-child(3) { animation-delay: 0.6s; }
+.kid-card:nth-child(4) { animation-delay: 0.8s; }
+.kid-card:nth-child(5) { animation-delay: 1s; }
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.avatar {
+  width: 90px; height: 90px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 700; color: white;
+  margin-bottom: 12px; position: relative;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+.avatar::after {
+  content: '🎂'; position: absolute; top: -6px; right: -6px;
+  font-size: 22px; line-height: 1;
+}
+.avatar-boy { background: linear-gradient(135deg, #5B8DEF, #74EBD5); }
+.avatar-girl { background: linear-gradient(135deg, #FF6B9D, #FFB8D4); }
+.avatar-random1 { background: linear-gradient(135deg, #A29BFE, #FD79A8); }
+.avatar-random2 { background: linear-gradient(135deg, #55E6C1, #FFEAA7); }
+.avatar-random3 { background: linear-gradient(135deg, #FF9A76, #FFDDC1); }
+.avatar-random4 { background: linear-gradient(135deg, #00CEC9, #6C5CE7); }
+
+.kid-name { font-size: 22px; font-weight: 700; color: #2D3436; margin-bottom: 4px; }
+.kid-class { font-size: 14px; color: #636E72; }
+
+/* Message */
+.message-box {
+  background: rgba(255,107,157,0.08); border-radius: 14px;
+  padding: 20px 28px; margin: 24px 0; position: relative;
+}
+.message-box p {
+  font-size: 16px; color: #2D3436; line-height: 1.8;
+}
+
+/* Buttons */
+.btn-row { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+.btn {
+  padding: 8px 18px; border-radius: 8px; border: 1.5px solid #E0E0E0;
+  background: white; font-size: 13px; color: #636E72; cursor: pointer;
+  transition: all 0.15s; font-family: inherit;
+}
+.btn:hover { border-color: var(--pink); color: var(--pink); }
+
+/* Empty */
+.empty-state { text-align: center; color: #B2BEC3; padding: 40px; }
+.empty-state .icon { font-size: 60px; margin-bottom: 16px; }
+.empty-state p { font-size: 16px; }
+
+/* Auto-refresh indicator */
+.auto-refresh {
+  position: fixed; bottom: 16px; right: 20px;
+  font-size: 11px; color: #B2BEC3; z-index: 10;
+  display: flex; align-items: center; gap: 4px;
+}
+.auto-refresh-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+/* Fullscreen hint */
+.fullscreen-hint {
+  position: fixed; top: 12px; right: 16px; font-size: 11px;
+  color: #B2BEC3; cursor: pointer; z-index: 10;
+}
+.fullscreen-hint:hover { color: var(--pink); }
+
+@media (max-width: 600px) {
+  .main-content { padding: 28px 20px; }
+  .title-birthday { font-size: 36px; }
+  .kid-card .avatar { width: 70px; height: 70px; font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Decorations -->
+<div class="decorations" id="decorations"></div>
+
+<!-- Main -->
+<div class="main-content" id="mainContent">
+  <div class="date-display" id="dateDisplay"></div>
+  <div class="title-birthday">生日快乐</div>
+  <div class="subtitle" id="subtitle"></div>
+  <div class="kids-row" id="kidsRow"></div>
+  <div class="message-box" id="messageBox"></div>
+  <div class="btn-row">
+    <button class="btn" onclick="location.href='admin.html'">返回管理页</button>
+    <button class="btn" onclick="location.reload()">刷新页面</button>
+  </div>
+</div>
+
+<div class="fullscreen-hint" onclick="toggleFullscreen()" title="点击全屏">全屏</div>
+<div class="auto-refresh">
+  <span class="auto-refresh-dot"></span>
+  <span id="refreshStatus">自动刷新中</span>
+</div>
+
+<script>
+const STORAGE_KEY = 'kg_birthday_children';
+
+function loadChildren() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+
+function daysUntil(birthdayStr) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const parts = birthdayStr.split('-');
+  const month = parseInt(parts[1]), day = parseInt(parts[2]);
+  let next = new Date(now.getFullYear(), month - 1, day);
+  if (next < now) next.setFullYear(next.getFullYear() + 1);
+  return Math.ceil((next - now) / (1000 * 60 * 60 * 24));
+}
+
+function isToday(birthdayStr) { return daysUntil(birthdayStr) === 0; }
+
+function getAge(birthdayStr) {
+  const now = new Date();
+  const birth = new Date(birthdayStr);
+  let age = now.getFullYear() - birth.getFullYear();
+  if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age--;
+  return age;
+}
+
+const avatarClasses = ['avatar-boy', 'avatar-girl', 'avatar-random1', 'avatar-random2', 'avatar-random3', 'avatar-random4'];
+
+function renderDisplay() {
+  const children = loadChildren();
+  const todayKids = children.filter(c => isToday(c.birthday));
+
+  const now = new Date();
+  const weekdays = ['日','一','二','三','四','五','六'];
+  document.getElementById('dateDisplay').textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${weekdays[now.getDay()]}`;
+  document.getElementById('subtitle').textContent =
+    todayKids.length > 0 ? `祝今天过生日的${todayKids.length}位小朋友` : '';
+
+  if (todayKids.length === 0) {
+    document.getElementById('kidsRow').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🎈</div>
+        <p>今天没有过生日的小朋友</p>
+        <p style="font-size:13px;color:#B2BEC3;margin-top:4px;">明天再来看看吧</p>
+      </div>`;
+    document.getElementById('messageBox').style.display = 'none';
+    return;
+  }
+
+  // Render kids
+  document.getElementById('kidsRow').innerHTML = todayKids.map((k, i) => {
+    const age = getAge(k.birthday);
+    const initial = k.name.charAt(0);
+    return `<div class="kid-card">
+      <div class="avatar ${avatarClasses[i % avatarClasses.length]}">${initial}</div>
+      <div class="kid-name">${k.name}</div>
+      <div class="kid-class">${k.className} · ${age}岁</div>
+    </div>`;
+  }).join('');
+
+  // Message
+  const names = todayKids.map(k => `${k.className} ${k.name}`);
+  const pronoun = todayKids.length > 1 ? '他们' : '他';
+  document.getElementById('messageBox').style.display = 'block';
+  document.getElementById('messageBox').innerHTML = `<p>
+    亲爱的<b>${names.join('、')}</b>小朋友${todayKids.length > 1 ? '们' : ''}，<br>
+    今天是${pronoun}的生日，全园老师和小朋友们一起祝${pronoun}生日快乐！<br>
+    愿${pronoun}健康快乐，茁壮成长，每一天都充满阳光和欢笑！
+  </p>`;
+}
+
+// Generate decorations
+function createDecorations() {
+  const container = document.getElementById('decorations');
+  let html = '';
+  for (let i = 0; i < 8; i++) html += '<div class="balloon"></div>';
+  for (let i = 0; i < 20; i++) {
+    const colors = ['#FF6B9D','#5B8DEF','#FF8E53','#A29BFE','#FFD93D','#4ECB71'];
+    const color = colors[i % colors.length];
+    html += `<div class="confetti" style="left:${Math.random()*100}%; animation-delay:${Math.random()*5}s; animation-duration:${3+Math.random()*4}s; background:${color}; width:${6+Math.random()*8}px; height:${6+Math.random()*8}px;"></div>`;
+  }
+  for (let i = 0; i < 15; i++) {
+    html += `<div class="star" style="left:${5+Math.random()*90}%; top:${5+Math.random()*40}%; animation-delay:${Math.random()*2}s;"></div>`;
+  }
+  container.innerHTML = html;
+}
+
+// Fullscreen
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+// ========== Init ==========
+createDecorations();
+renderDisplay();
+
+// Auto-refresh every 30 seconds (to catch admin updates)
+setInterval(() => {
+  renderDisplay();
+  document.getElementById('refreshStatus').textContent = '已自动刷新';
+  setTimeout(() => {
+    document.getElementById('refreshStatus').textContent = '自动刷新中';
+  }, 1000);
+}, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幼儿园生日管理系统</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #FF6B9D;
+  --primary-light: #FFF0F5;
+  --blue: #5B8DEF;
+  --blue-light: #EEF4FF;
+  --green: #4ECB71;
+  --green-light: #EDFFF3;
+  --amber: #F5A623;
+  --amber-light: #FFF8ED;
+  --bg: #F7F8FA;
+  --card: #FFFFFF;
+  --text: #2D3436;
+  --text-secondary: #636E72;
+  --text-muted: #B2BEC3;
+  --border: #E8ECF1;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #FF6B9D, #FF8E53);
+  color: white;
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-left h1 { font-size: 22px; font-weight: 600; }
+.header-left p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+.header-actions { display: flex; gap: 10px; }
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-white { background: white; color: var(--primary); }
+.btn-outline { background: transparent; border: 1.5px solid white; color: white; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-blue { background: var(--blue); color: white; }
+.btn-green { background: var(--green); color: white; }
+.btn-amber { background: var(--amber); color: white; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+.btn-danger { background: #FF4757; color: white; }
+.btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+.stat-card .label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.stat-card .value { font-size: 28px; font-weight: 700; }
+.stat-card .value.pink { color: var(--primary); }
+.stat-card .value.blue { color: var(--blue); }
+.stat-card .value.green { color: var(--green); }
+.stat-card .value.amber { color: var(--amber); }
+.stat-card .sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* Section */
+.section { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; }
+.section-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.section-header h2 { font-size: 16px; font-weight: 600; }
+.section-body { padding: 20px; }
+
+/* Form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.form-group input, .form-group select {
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text);
+  transition: border-color 0.15s;
+  background: white;
+}
+.form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+
+/* Filters */
+.filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.filters select, .filters input {
+  padding: 7px 12px; border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 13px; color: var(--text); background: white;
+}
+.filters input { width: 200px; }
+.search-box { position: relative; }
+.search-box input { padding-left: 30px; }
+.search-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 14px;
+}
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; color: var(--text-secondary); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--border); }
+td { padding: 10px 12px; border-bottom: 1px solid #F1F3F5; }
+tr:hover td { background: #FAFBFC; }
+tr.today td { background: var(--primary-light); }
+tr.today:hover td { background: #FFE8F0; }
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+}
+.badge-today { background: var(--primary); color: white; }
+.badge-week { background: var(--amber-light); color: var(--amber); }
+.badge-normal { background: var(--bg); color: var(--text-secondary); }
+.empty { text-align: center; color: var(--text-muted); padding: 40px; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal {
+  background: white; border-radius: var(--radius); padding: 28px;
+  width: 500px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.modal h3 { font-size: 18px; margin-bottom: 16px; }
+.modal textarea {
+  width: 100%; height: 200px; border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 12px; font-size: 14px; resize: vertical;
+  font-family: inherit; line-height: 1.8;
+}
+.modal textarea:focus { outline: none; border-color: var(--primary); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  background: #2D3436; color: white; padding: 12px 24px; border-radius: 8px;
+  font-size: 14px; z-index: 2000; animation: slideDown 0.3s ease;
+}
+@keyframes slideDown { from { transform: translateX(-50%) translateY(-100%); opacity: 0; } }
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* Birthday highlight row */
+.tag-days {
+  font-size: 11px; margin-left: 6px; padding: 1px 6px; border-radius: 10px;
+  background: var(--amber-light); color: var(--amber);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .header { flex-direction: column; gap: 14px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>幼儿园生日管理</h1>
+      <p>录入全园小朋友生日 · 自动标记今日寿星 · 一键生成广播稿</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" onclick="openDisplay()">教室大屏展示</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" id="stats"></div>
+
+  <!-- Add Form -->
+  <div class="section">
+    <div class="section-header">
+      <h2 id="formTitle">添加小朋友</h2>
+      <button class="btn btn-ghost btn-sm" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">取消编辑</button>
+    </div>
+    <div class="section-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>姓名 *</label>
+          <input type="text" id="inputName" placeholder="如：张小明" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label>班级 *</label>
+          <input type="text" id="inputClass" placeholder="如：星星班" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label>生日 *</label>
+          <input type="date" id="inputBirthday">
+        </div>
+        <button class="btn btn-primary" id="submitBtn" onclick="addChild()">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Child List -->
+  <div class="section">
+    <div class="section-header">
+      <h2>小朋友生日列表</h2>
+      <div class="filters">
+        <select id="filterClass" onchange="renderTable()">
+          <option value="">全部班级</option>
+        </select>
+        <select id="filterTime" onchange="renderTable()">
+          <option value="all">全部</option>
+          <option value="today">今日生日</option>
+          <option value="week">本周生日</option>
+          <option value="month">本月生日</option>
+        </select>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="搜索姓名..." oninput="renderTable()">
+          <span class="search-icon">?</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>班级</th>
+              <th>生日</th>
+              <th>距下次生日</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="section-body" style="border-top:1px solid var(--border); padding-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-sm btn-amber" onclick="generateBroadcast()">生成广播稿</button>
+      <button class="btn btn-sm btn-blue" onclick="exportData()">导出数据 JSON</button>
+      <button class="btn btn-sm btn-ghost" onclick="document.getElementById('importFile').click()">导入数据</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-sm btn-danger" onclick="clearAll()">清空数据</button>
+    </div>
+  </div>
+</div>
+
+<!-- Broadcast Modal -->
+<div class="modal-overlay" id="broadcastModal" style="display:none" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <h3>广播稿</h3>
+    <textarea id="broadcastText" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-blue btn-sm" onclick="copyBroadcast()">复制文案</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+const STORAGE_KEY = 'kg_birthday_children';
+let children = [];
+let editingId = null;
+
+// ========== Data ==========
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(children)); } catch(e) { showToast('存储空间不足'); }
+}
+function load() {
+  try { children = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { children = []; }
+}
+function getById(id) { return children.find(c => c.id === id); }
+
+// ========== Date helpers ==========
+function getNextBirthday(birthdayStr) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const parts = birthdayStr.split('-');
+  const month = parseInt(parts[1]), day = parseInt(parts[2]);
+  let next = new Date(now.getFullYear(), month - 1, day);
+  if (next < now) next.setFullYear(next.getFullYear() + 1);
+  return next;
+}
+function daysUntil(birthdayStr) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const next = getNextBirthday(birthdayStr);
+  return Math.ceil((next - now) / (1000 * 60 * 60 * 24));
+}
+function isToday(birthdayStr) { return daysUntil(birthdayStr) === 0; }
+function isThisWeek(birthdayStr) { const d = daysUntil(birthdayStr); return d >= 0 && d <= 7; }
+function isThisMonth(birthdayStr) { const d = daysUntil(birthdayStr); return d >= 0 && d <= 31; }
+function formatDate(str) { const [y,m,d] = str.split('-'); return `${m}月${d}日`; }
+function getStatus(birthdayStr) {
+  if (isToday(birthdayStr)) return { label: '今天', cls: 'badge-today' };
+  if (isThisWeek(birthdayStr)) return { label: `${daysUntil(birthdayStr)}天后`, cls: 'badge-week' };
+  return { label: `${daysUntil(birthdayStr)}天后`, cls: 'badge-normal' };
+}
+
+// ========== Toast ==========
+function showToast(msg, duration = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, duration);
+}
+
+// ========== CRUD ==========
+function addChild() {
+  const name = document.getElementById('inputName').value.trim();
+  const cls = document.getElementById('inputClass').value.trim();
+  const birthday = document.getElementById('inputBirthday').value;
+  if (!name) return showToast('请输入姓名');
+  if (!cls) return showToast('请输入班级');
+  if (!birthday) return showToast('请选择生日');
+  if (editingId) {
+    const child = getById(editingId);
+    if (child) { child.name = name; child.className = cls; child.birthday = birthday; }
+    editingId = null;
+    document.getElementById('submitBtn').textContent = '添加';
+    document.getElementById('formTitle').textContent = '添加小朋友';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    showToast('已更新');
+  } else {
+    children.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), name, className: cls, birthday });
+    showToast('添加成功');
+  }
+  save();
+  clearForm();
+  renderAll();
+}
+function editChild(id) {
+  const child = getById(id); if (!child) return;
+  editingId = id;
+  document.getElementById('inputName').value = child.name;
+  document.getElementById('inputClass').value = child.className;
+  document.getElementById('inputBirthday').value = child.birthday;
+  document.getElementById('submitBtn').textContent = '保存';
+  document.getElementById('formTitle').textContent = '编辑小朋友';
+  document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function cancelEdit() {
+  editingId = null;
+  clearForm();
+  document.getElementById('submitBtn').textContent = '添加';
+  document.getElementById('formTitle').textContent = '添加小朋友';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+}
+function deleteChild(id) {
+  if (!confirm('确定删除这位小朋友的信息吗？此操作不可恢复。')) return;
+  children = children.filter(c => c.id !== id);
+  if (editingId === id) cancelEdit();
+  save(); renderAll();
+  showToast('已删除');
+}
+function clearForm() {
+  document.getElementById('inputName').value = '';
+  document.getElementById('inputClass').value = '';
+  document.getElementById('inputBirthday').value = '';
+}
+
+// ========== Render ==========
+function renderStats() {
+  const total = children.length;
+  const today = children.filter(c => isToday(c.birthday));
+  const week = children.filter(c => isThisWeek(c.birthday));
+  const classes = new Set(children.map(c => c.className));
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="label">全园小朋友</div><div class="value blue">${total}</div><div class="sub">${classes.size} 个班级</div></div>
+    <div class="stat-card"><div class="label">今日生日</div><div class="value pink">${today.length}</div><div class="sub">${today.map(c => c.name).join('、') || '今日无寿星'}</div></div>
+    <div class="stat-card"><div class="label">本周生日</div><div class="value amber">${week.length}</div><div class="sub">含今日共${week.length}位小朋友</div></div>
+    <div class="stat-card"><div class="label">本月生日</div><div class="value green">${children.filter(c => isThisMonth(c.birthday)).length}</div><div class="sub"></div></div>
+  `;
+}
+function renderFilterClasses() {
+  const classes = [...new Set(children.map(c => c.className))].sort();
+  const sel = document.getElementById('filterClass');
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">全部班级</option>' + classes.map(c => `<option value="${c}">${c}</option>`).join('');
+  sel.value = currentVal;
+}
+function renderTable() {
+  const filterClass = document.getElementById('filterClass').value;
+  const filterTime = document.getElementById('filterTime').value;
+  const search = document.getElementById('searchInput').value.toLowerCase();
+
+  let list = [...children];
+  if (filterClass) list = list.filter(c => c.className === filterClass);
+  if (filterTime === 'today') list = list.filter(c => isToday(c.birthday));
+  else if (filterTime === 'week') list = list.filter(c => isThisWeek(c.birthday));
+  else if (filterTime === 'month') list = list.filter(c => isThisMonth(c.birthday));
+  if (search) list = list.filter(c => c.name.toLowerCase().includes(search));
+
+  list.sort((a, b) => daysUntil(a.birthday) - daysUntil(b.birthday));
+
+  const tbody = document.getElementById('tableBody');
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">暂无数据，快去添加第一个小朋友吧</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(c => {
+    const status = getStatus(c.birthday);
+    const isTd = isToday(c.birthday);
+    return `<tr class="${isTd ? 'today' : ''}">
+      <td style="font-weight:500;">${c.name}</td>
+      <td>${c.className}</td>
+      <td>${formatDate(c.birthday)}</td>
+      <td>${status.label}</td>
+      <td><span class="badge ${status.cls}">${isTd ? '今日寿星' : (daysUntil(c.birthday) <= 7 ? '即将生日' : '正常')}</span></td>
+      <td>
+        <button class="btn btn-xs btn-ghost" onclick="editChild('${c.id}')">编辑</button>
+        <button class="btn btn-xs btn-danger" onclick="deleteChild('${c.id}')">删除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function renderAll() { renderStats(); renderFilterClasses(); renderTable(); }
+
+// ========== Broadcast ==========
+function generateBroadcast() {
+  const today = children.filter(c => isToday(c.birthday));
+  if (today.length === 0) return showToast('今天没有过生日的小朋友');
+  const names = today.map(c => `${c.className} ${c.name}`);
+  const text = `各位老师和小朋友们，大家早上好！
+今天是${new Date().getFullYear()}年${new Date().getMonth()+1}月${new Date().getDate()}日。
+在这个美好的日子里，我们幼儿园有${today.length}位小朋友迎来了自己的生日！
+让我们的寿星是：${names.join('、')}。
+让我们一起用最热烈的掌声，祝${names.length > 1 ? '他们' : '他'}生日快乐！
+愿${names.length > 1 ? '他们' : '他'}健康快乐，茁壮成长，每一天都充满阳光和欢笑！
+全园老师和小朋友们，跟我一起说：生日快乐！`;
+  document.getElementById('broadcastText').value = text;
+  document.getElementById('broadcastModal').style.display = 'flex';
+}
+function copyBroadcast() {
+  const text = document.getElementById('broadcastText').value;
+  navigator.clipboard.writeText(text).then(() => showToast('广播稿已复制到剪贴板'));
+}
+function closeModal() { document.getElementById('broadcastModal').style.display = 'none'; }
+
+// ========== Export / Import ==========
+function exportData() {
+  if (children.length === 0) return showToast('暂无数据可导出');
+  const blob = new Blob([JSON.stringify(children, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = '幼儿园生日数据.json'; a.click();
+  URL.revokeObjectURL(url); showToast('导出成功');
+}
+function importData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) return showToast('文件格式错误');
+      const count = data.length;
+      data.forEach(item => {
+        if (!item.id) item.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      });
+      children = data;
+      save(); renderAll();
+      showToast(`成功导入 ${count} 位小朋友数据`);
+    } catch(err) { showToast('文件解析失败'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function clearAll() {
+  if (!confirm('确定要清空所有数据吗？此操作不可恢复！')) return;
+  children = []; save(); renderAll(); showToast('数据已清空');
+}
+
+// ========== Display ==========
+function openDisplay() {
+  const today = children.filter(c => isToday(c.birthday));
+  if (today.length === 0) return showToast('今天没有过生日的小朋友，无法打开展示端');
+  window.open('display.html', '_blank');
+}
+
+// ========== Init ==========
+load();
+renderAll();
+
+// Auto-check: if today's birthday page has kids, link is active
+function checkToday() {
+  const today = children.filter(c => isToday(c.birthday));
+  const btn = document.querySelector('.btn-white');
+  if (btn) btn.style.opacity = today.length > 0 ? '1' : '0.6';
+}
+checkToday();
+</script>
+</body>
+</html>
